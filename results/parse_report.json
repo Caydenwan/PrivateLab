@@ -1,0 +1,302 @@
+{
+ "quarters": {
+  "2021-03-31": {
+   "rows": 386,
+   "as_of_in_pdf": "March 31, 2021",
+   "commitment_total": 53883.1,
+   "nav_total": 23272.2,
+   "tvpi_mismatch_rows": 206,
+   "tvpi_mismatch_examples": [
+    "2000 Riverside Capital Appreciation Fund",
+    "2003 Riverside Capital Appreciation Fund",
+    "A&M Capital Partners",
+    "A&M Capital Partners II",
+    "ACON Equity Partners IV"
+   ]
+  },
+  "2021-06-30": {
+   "rows": 392,
+   "as_of_in_pdf": "June 30, 2021",
+   "commitment_total": 54941.399999999994,
+   "nav_total": 25409.7,
+   "tvpi_mismatch_rows": 214,
+   "tvpi_mismatch_examples": [
+    "2000 Riverside Capital Appreciation Fund",
+    "2003 Riverside Capital Appreciation Fund",
+    "A&M Capital Partners",
+    "A&M Capital Partners II",
+    "ACON Equity Partners IV"
+   ]
+  },
+  "2021-09-30": {
+   "rows": 396,
+   "as_of_in_pdf": "September 30, 2021",
+   "commitment_total": 55536.399999999994,
+   "nav_total": 26165.5,
+   "tvpi_mismatch_rows": 5,
+   "tvpi_mismatch_examples": [
+    "Mayfield XVI",
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2008",
+    "Union Square Ventures 2012",
+    "Union Square Ventures 2014"
+   ]
+  },
+  "2021-12-31": {
+   "rows": 400,
+   "as_of_in_pdf": "December 31, 2021",
+   "commitment_total": 56274.5,
+   "nav_total": 26825.8,
+   "tvpi_mismatch_rows": 4,
+   "tvpi_mismatch_examples": [
+    "Mayfield Select II",
+    "Mayfield XIV",
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012"
+   ]
+  },
+  "2022-03-31": {
+   "rows": 406,
+   "as_of_in_pdf": "March 31, 2022",
+   "commitment_total": 57961.59999999999,
+   "nav_total": 25762.6,
+   "tvpi_mismatch_rows": 3,
+   "tvpi_mismatch_examples": [
+    "GGV Discovery III",
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012"
+   ]
+  },
+  "2022-06-30": {
+   "rows": 412,
+   "as_of_in_pdf": "June 30, 2022",
+   "commitment_total": 58795.399999999994,
+   "nav_total": 24745.3,
+   "tvpi_mismatch_rows": 5,
+   "tvpi_mismatch_examples": [
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012",
+    "Union Square Ventures 2014",
+    "USV Climate 2021",
+    "USV Opportunity 2019"
+   ]
+  },
+  "2022-09-30": {
+   "rows": 416,
+   "as_of_in_pdf": "September 30, 2022",
+   "commitment_total": 59367.700000000004,
+   "nav_total": 23989.6,
+   "tvpi_mismatch_rows": 5,
+   "tvpi_mismatch_examples": [
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2008",
+    "Union Square Ventures 2012",
+    "Union Square Ventures 2014",
+    "Veritas Capital Fund VIII"
+   ]
+  },
+  "2022-12-31": {
+   "rows": 418,
+   "as_of_in_pdf": "December 31, 2022",
+   "commitment_total": 60088.0,
+   "nav_total": 24267.399999999998,
+   "tvpi_mismatch_rows": 3,
+   "tvpi_mismatch_examples": [
+    "GTCR Strategic Growth Fund",
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012"
+   ]
+  },
+  "2023-03-31": {
+   "rows": 426,
+   "as_of_in_pdf": "March 31, 2023",
+   "commitment_total": 61031.9,
+   "nav_total": 25358.800000000003,
+   "tvpi_mismatch_rows": 4,
+   "tvpi_mismatch_examples": [
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012",
+    "Union Square Ventures 2014",
+    "USV Opportunity 2022"
+   ]
+  },
+  "2023-06-30": {
+   "rows": 430,
+   "as_of_in_pdf": "June 30, 2023",
+   "commitment_total": 61331.899999999994,
+   "nav_total": 26120.6,
+   "tvpi_mismatch_rows": 3,
+   "tvpi_mismatch_examples": [
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012",
+    "USV Opportunity 2022"
+   ]
+  },
+  "2023-09-30": {
+   "rows": 435,
+   "as_of_in_pdf": "September 30, 2023",
+   "commitment_total": 61655.399999999994,
+   "nav_total": 26001.600000000002,
+   "tvpi_mismatch_rows": 2,
+   "tvpi_mismatch_examples": [
+    "Union Square Ventures 2012",
+    "Union Square Ventures 2004"
+   ]
+  },
+  "2023-12-31": {
+   "rows": 437,
+   "as_of_in_pdf": "December 31, 2023",
+   "commitment_total": 62405.0,
+   "nav_total": 26711.0,
+   "tvpi_mismatch_rows": 5,
+   "tvpi_mismatch_examples": [
+    "Francisco Partners VII",
+    "Genstar Capital Partners XI",
+    "TDR Capital V",
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012"
+   ]
+  },
+  "2024-03-31": {
+   "rows": 437,
+   "as_of_in_pdf": "March 31, 2024",
+   "commitment_total": 62405.0,
+   "nav_total": 26975.1,
+   "tvpi_mismatch_rows": 7,
+   "tvpi_mismatch_examples": [
+    "Francisco Partners VII",
+    "Genstar Capital Partners XI",
+    "Parthenon Investors VII",
+    "TDR Capital V",
+    "Union Square Ventures 2004"
+   ]
+  },
+  "2024-06-30": {
+   "rows": 441,
+   "as_of_in_pdf": "June 30, 2024",
+   "commitment_total": 63555.0,
+   "nav_total": 26860.6,
+   "tvpi_mismatch_rows": 6,
+   "tvpi_mismatch_examples": [
+    "Francisco Partners VII",
+    "Genstar Capital Partners XI",
+    "TDR Capital V",
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012"
+   ]
+  },
+  "2024-09-30": {
+   "rows": 443,
+   "as_of_in_pdf": "September 30, 2024",
+   "commitment_total": 63718.0,
+   "nav_total": 27016.6,
+   "tvpi_mismatch_rows": 7,
+   "tvpi_mismatch_examples": [
+    "Genstar Capital Partners XI",
+    "GGV Capital IX",
+    "GGV Discovery IV US",
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012"
+   ]
+  },
+  "2024-12-31": {
+   "rows": 445,
+   "as_of_in_pdf": "December 31, 2024",
+   "commitment_total": 64143.0,
+   "nav_total": 25857.6,
+   "tvpi_mismatch_rows": 5,
+   "tvpi_mismatch_examples": [
+    "GGV Discovery IV Asia",
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012",
+    "USV 2019",
+    "Veritas Capital Fund IX"
+   ]
+  },
+  "2025-03-31": {
+   "rows": 445,
+   "as_of_in_pdf": "March 31, 2025",
+   "commitment_total": 64143.0,
+   "nav_total": 25968.0,
+   "tvpi_mismatch_rows": 6,
+   "tvpi_mismatch_examples": [
+    "Francisco Partners Agility III",
+    "GGV Discovery IV Asia",
+    "GGV Discovery IV US",
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012"
+   ]
+  },
+  "2025-06-30": {
+   "rows": 446,
+   "as_of_in_pdf": "June 30, 2025",
+   "commitment_total": 64398.3,
+   "nav_total": 26177.0,
+   "tvpi_mismatch_rows": 6,
+   "tvpi_mismatch_examples": [
+    "Francisco Partners Agility III",
+    "GGV Capital IX Plus",
+    "GGV Discovery IV US",
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012"
+   ]
+  },
+  "2025-09-30": {
+   "rows": 447,
+   "as_of_in_pdf": "September 30, 2025",
+   "commitment_total": 64498.3,
+   "nav_total": 26227.0,
+   "tvpi_mismatch_rows": 4,
+   "tvpi_mismatch_examples": [
+    "Francisco Partners Agility III",
+    "GGV Capital IX Plus",
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012"
+   ]
+  },
+  "2025-12-31": {
+   "rows": 451,
+   "as_of_in_pdf": "December 31, 2025",
+   "commitment_total": 65398.3,
+   "nav_total": 25582.3,
+   "tvpi_mismatch_rows": 5,
+   "tvpi_mismatch_examples": [
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012",
+    "USV 2019",
+    "USV 2024",
+    "Veritas Capital Fund IX"
+   ]
+  },
+  "2026-03-31": {
+   "rows": 453,
+   "as_of_in_pdf": "March 31, 2026",
+   "commitment_total": 65737.1,
+   "nav_total": 24946.300000000003,
+   "tvpi_mismatch_rows": 4,
+   "tvpi_mismatch_examples": [
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012",
+    "USV 2019",
+    "Veritas Capital Fund IX"
+   ]
+  },
+  "2026-06-30": {
+   "rows": 454,
+   "as_of_in_pdf": "June 30, 2026",
+   "commitment_total": 65787.1,
+   "nav_total": 24732.600000000002,
+   "tvpi_mismatch_rows": 5,
+   "tvpi_mismatch_examples": [
+    "GGV Capital IX Plus",
+    "Union Square Ventures 2004",
+    "Union Square Ventures 2012",
+    "USV 2019",
+    "Veritas Capital Fund IX"
+   ]
+  }
+ },
+ "funds": 542,
+ "rows": 9416,
+ "missing_quarters": []
+}
