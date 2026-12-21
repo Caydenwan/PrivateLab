@@ -62,7 +62,7 @@ def unit_vintage(p: TAParams, start: int, total: int, g_y: np.ndarray, ds_y: np.
 
 def simulate(policy: str, sc: Scenario, p: TAParams, assets0: float = 100.0, target: float = 0.20,
              years: int = 12, benefit_rate: float = 0.03, warmup: int = 15, const_commit: float = 5.0,
-             ) -> pd.DataFrame:
+             pace_scale: float = 1.0) -> pd.DataFrame:
     """Plan path for `years` after `warmup` base-case years under the same policy (so the program is mature
     when the scenario starts). $ billions; plan assets start at assets0. The pacing rule only uses what is
     known at the start of each year plus base-case aggregate rates (no look-ahead into the scenario)."""
@@ -91,7 +91,7 @@ def simulate(policy: str, sc: Scenario, p: TAParams, assets0: float = 100.0, tar
                 n3 += float(project(c, p, quarters=12, paid_in=paid, nav=nav_v, start_age_q=age_q)['nav'].iloc[-1])
             unit = project(1.0, p, quarters=12)['nav']
             new3 = float(unit.iloc[11] + unit.iloc[7] + unit.iloc[3])    # commit c now and again in each of the next two years
-            want = target * assets * (1 + BASE.public_ret[0] - benefit_rate) ** 3
+            want = pace_scale * target * assets * (1 + BASE.public_ret[0] - benefit_rate) ** 3
             commit = float(np.clip((want - n3) / new3, 0.0, 3.0 * const_commit))
         commits[y] = commit
         call = sum(c * units[v].loc[y, 'call'] for v, c in commits.items())
@@ -117,6 +117,27 @@ def constant_commitment(p: TAParams, assets0: float = 100.0, target: float = 0.2
         share = simulate('constant', BASE, p, assets0, target, years=12, benefit_rate=benefit_rate, const_commit=mid)['pe_share'].mean()
         lo, hi = (mid, hi) if share < target else (lo, mid)
     return (lo + hi) / 2
+
+
+def calibrate_pacing(p: TAParams, const_commit: float, target: float = 0.20) -> float:
+    """Scale on the pacing rule's NAV target so that, in the base case, the program sits at target on average
+    (the rule's three-year projection is only approximate). Fitted once on the base case, then held fixed."""
+    lo, hi = 0.7, 1.3
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        share = simulate('pacing', BASE, p, target=target, const_commit=const_commit, pace_scale=mid)['pe_share'].mean()
+        lo, hi = (mid, hi) if share < target else (lo, mid)
+    return (lo + hi) / 2
+
+
+def back_within(df: pd.DataFrame, target: float, band: float):
+    """First year after the peak deviation in which the share is back within target +/- band and stays there."""
+    dev = (df['pe_share'] - target).abs()
+    peak = int(dev.idxmax())
+    for y in range(peak, len(df)):
+        if (dev.iloc[y:] <= band).all():
+            return int(df['year'].iloc[y])
+    return None
 
 
 def subscription_line(calls: pd.Series, dists: pd.Series, nav_end: float, end: pd.Timestamp,

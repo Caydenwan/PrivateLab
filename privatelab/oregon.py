@@ -102,38 +102,65 @@ def parse_pdf(path: Path, as_of: str) -> pd.DataFrame:
     return df
 
 
+# Renames seen in the reports that string similarity cannot catch
+RENAMES = {r'\busv\b': 'union square ventures', r'^noal$': 'novalpina capital i'}
+
+
 def norm(name: str) -> str:
     s = name.lower().replace('opers', 'operf')
+    for pat, rep in RENAMES.items():
+        s = re.sub(pat, rep, s)
     s = re.sub(r'\b(l\.?\s?p\.?|scsp|llc|ltd|inc|fund|the)\b', ' ', s)
     s = re.sub(r'[^a-z0-9]+', ' ', s)
     return ' '.join(s.split())
 
 
 def link_funds(raw: pd.DataFrame, cutoff: float = 0.86) -> pd.DataFrame:
-    """Give each partnership one id across quarters. Exact match on (normalized name, vintage); otherwise a
-    fund that appears in a quarter is linked to one that vanished from the previous quarter if the vintage and
-    commitment agree and the names are similar (difflib ratio >= cutoff)."""
+    """Give each partnership one id across quarters.
+
+    The reports revise vintage years by a year now and then (Centerbridge IV: 2021, then 2020), rename funds
+    (OPERS / OPERF) and skip a fund for a quarter, so the id is the normalized name alone; the vintage is added
+    only where two funds share a normalized name in the same report. A fund that first appears after the
+    first report is then linked to an earlier fund that is missing from that report if the vintage is within a
+    year, the commitment within 5% and the names similar (difflib ratio >= cutoff). The vintage kept is the
+    latest one reported."""
     raw = raw.copy()
-    raw['key'] = raw['fund'].map(norm) + '|' + raw['vintage'].astype(str)
-    alias: dict[str, str] = {}
+    raw['key'] = raw['fund'].map(norm)
+    # a fund later reported in series (Pathway III-Co Series A to D) is summed back into one line
+    series = raw['key'].str.contains(r' (?:co )?series [a-z]$', regex=True)
+    if series.any():
+        raw.loc[series, 'key'] = raw.loc[series, 'key'].str.replace(r' series [a-z]$', '', regex=True)
+        num = ['commitment', 'contributed', 'distributed', 'nav']
+        agg = raw[series].groupby(['as_of', 'key'], as_index=False).agg(
+            {**{c: 'sum' for c in num}, 'vintage': 'min', 'fund': 'first', 'liquidated': 'all',
+             'tvpi_reported': 'mean', 'irr_reported': 'mean'})
+        raw = pd.concat([raw[~series], agg], ignore_index=True)
+    dup = raw.duplicated(['as_of', 'key'], keep=False)
+    raw.loc[dup, 'key'] = raw.loc[dup, 'key'] + '|' + raw.loc[dup, 'vintage'].astype(str)
     quarters = sorted(raw['as_of'].unique())
-    for prev, cur in zip(quarters[:-1], quarters[1:]):
-        a = raw[raw.as_of == prev].drop_duplicates('key').set_index('key')
-        b = raw[raw.as_of == cur].drop_duplicates('key').set_index('key')
-        gone, new = [k for k in a.index if k not in b.index], [k for k in b.index if k not in a.index]
-        for k in new:
+    alias: dict[str, str] = {}
+    info: dict[str, tuple] = {}                         # id -> (vintage, commitment, last quarter seen)
+    for q in quarters:
+        cur = raw[raw.as_of == q].drop_duplicates('key').set_index('key')
+        for k, r in cur.iterrows():
+            if k in alias or k in info or q == quarters[0]:
+                continue
             best, score = None, 0.0
-            for g in gone:
-                if a.loc[g, 'vintage'] != b.loc[k, 'vintage'] or abs(a.loc[g, 'commitment'] - b.loc[k, 'commitment']) > 0.05 * max(1.0, b.loc[k, 'commitment']):
+            for g, (v, c, last) in info.items():
+                if last >= q or g in cur.index or abs(v - r['vintage']) > 1 or abs(c - r['commitment']) > 0.05 * max(1.0, r['commitment']):
                     continue
-                r = difflib.SequenceMatcher(None, g, k).ratio()
-                if r > score:
-                    best, score = g, r
+                s_ = difflib.SequenceMatcher(None, g, k).ratio()
+                if s_ > score:
+                    best, score = g, s_
             if best is not None and score >= cutoff:
-                alias[k] = alias.get(best, best)
-                gone.remove(best)
+                alias[k] = best
+        for k, r in cur.iterrows():
+            i = alias.get(k, k)
+            info[i] = (r['vintage'], r['commitment'], q)
     raw['fund_id'] = raw['key'].map(lambda k: alias.get(k, k))
-    return raw.drop_duplicates(['fund_id', 'as_of'], keep='first')
+    raw = raw.drop_duplicates(['fund_id', 'as_of'], keep='first')
+    raw['vintage'] = raw.groupby('fund_id')['vintage'].transform('last')
+    return raw
 
 
 def quarterly_flows(panel: pd.DataFrame) -> pd.DataFrame:
@@ -154,7 +181,7 @@ def quarterly_flows(panel: pd.DataFrame) -> pd.DataFrame:
     p.loc[late, 'dist'] = p.loc[late, 'distributed']
     p['prior_history'] = p['first_seen'] & ~late          # position held at the window start
     p[['call', 'dist']] = p[['call', 'dist']].fillna(0.0)
-    # a fund that drops out of the reports with value left is treated as sold at its last NAV
+    # a fund that drops out of the reports for good with value left is treated as sold at its last NAV
     last = g['as_of'].transform('max')
     p['dropped'] = (last < p['as_of'].max()) & (p['as_of'] == last) & (p['nav'].abs() > 0.05)
     return p
