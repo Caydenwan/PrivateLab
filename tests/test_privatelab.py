@@ -62,6 +62,10 @@ def test_linking_and_quarterly_flows():
         (q3, 2021, 'New Fund I', 100.0, 25.0, 0.0, 24.0),
         (q1, 2010, 'Old Fund', 50.0, 50.0, 70.0, 5.0),                        # disappears with value left
         (q2, 2010, 'Old Fund', 50.0, 50.0, 71.0, 4.0),
+        (q1, 2021, 'Centerbridge Capital Partners IV', 250.0, 100.0, 0.0, 110.0),
+        (q2, 2020, 'Centerbridge Capital Partners IV', 250.0, 120.0, 0.0, 135.0),   # vintage revised
+        (q1, 2015, 'Gap Fund', 80.0, 60.0, 10.0, 70.0),
+        (q3, 2015, 'Gap Fund', 80.0, 65.0, 30.0, 55.0),                         # skipped in q2
     ], columns=['as_of', 'vintage', 'fund', 'commitment', 'contributed', 'distributed', 'nav'])
     f = oregon.quarterly_flows(oregon.link_funds(raw))
     aep = f[f.fund_id.str.startswith('aep')]
@@ -70,6 +74,10 @@ def test_linking_and_quarterly_flows():
     assert new['call'].tolist() == [10.0, 15.0] and not new['prior_history'].any()
     old = f[f.fund_id.str.startswith('old')]
     assert old['dropped'].tolist() == [False, True]
+    cb = f[f.fund_id.str.startswith('centerbridge')]
+    assert cb.fund_id.nunique() == 1 and cb['call'].tolist() == [0.0, 20.0] and (cb['vintage'] == 2020).all()
+    gap = f[f.fund_id.str.startswith('gap')]
+    assert gap['call'].tolist() == [0.0, 5.0] and gap['dist'].tolist() == [0.0, 20.0] and not gap['dropped'].any()
 
 
 def test_ta_projection_calls_the_commitment_and_winds_down():

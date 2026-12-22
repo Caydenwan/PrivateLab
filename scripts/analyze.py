@@ -27,9 +27,9 @@ def load() -> pd.DataFrame:
 
 
 def portfolio(f: pd.DataFrame) -> dict:
+    f = f.assign(unfunded=(f['commitment'] - f['contributed']).clip(lower=0).where(~f['liquidated'], 0.0))
     q = f.groupby('as_of').agg(nav=('nav', 'sum'), calls=('call', 'sum'), dists=('dist', 'sum'), funds=('fund_id', 'nunique'),
-                               commitment=('commitment', 'sum'), contributed=('contributed', 'sum'))
-    q['unfunded'] = (q['commitment'] - q['contributed']).clip(lower=0)
+                               unfunded=('unfunded', 'sum'))
     q.loc[q.index.min(), ['calls', 'dists']] = np.nan                   # flows into the first report are unobserved
     q['dist_yield_ann'] = 4 * q['dists'] / q['nav'].shift()
     q['call_rate_ann'] = 4 * q['calls'] / q['unfunded'].shift()
@@ -95,34 +95,45 @@ def main() -> None:
     print('PME', json.dumps(res['pme']['all'], indent=0))
     cal = ta.calibrate(f[~f['prior_history'] | (f['as_of'] > f['as_of'].min())])
     res['ta_calibration'] = cal
+    res['data_checks'] = {'funds': int(f['fund_id'].nunique()), 'fund_quarters': int(len(f)),
+                          'negative_flow_rows': int(((f['call'] < -0.05) | (f['dist'] < -0.05)).sum()),
+                          'dropped_funds': int(f['dropped'].sum()), 'funds_started_in_window': int((f['first_seen'] & ~f['prior_history']).sum())}
     p = params_from(cal)
     print('TA', cal)
     # scenario calibration: distribution yield in the drought vs the 2021 level, from the data
     ann = res['portfolio']['annual']
-    base_y = ann.get(2021, {}).get('dist_yield')
-    drought = {y: ann[y]['dist_yield'] / base_y for y in (2022, 2023, 2024) if y in ann and base_y}
-    res['drought_dist_scale_vs_2021'] = drought
+    yields = {y: v['dist_yield'] for y, v in ann.items()}
+    base_y = float(np.median(list(yields.values())))
+    drought = {y: yields[y] / base_y for y in (2022, 2023, 2024) if y in yields}
+    res['distribution_yield'] = {'by_year': yields, 'median_2021_2026': base_y, 'scale_vs_median': drought}
     d22 = plan.Scenario('2022-style exit drought (calibrated)', [-0.16, 0.14, 0.10, 0.065], [-0.05, 0.04, 0.08, p.g_ann],
                         [drought.get(2022, 0.5), drought.get(2023, 0.55), drought.get(2024, 0.8), 1.0])
     k = plan.constant_commitment(p)
+    kappa = plan.calibrate_pacing(p, k)
     sims = {}
     for sc in (plan.BASE, plan.GFC, d22):
         for pol in ('constant', 'pacing'):
-            df = plan.simulate(pol, sc, p, const_commit=k)
+            df = plan.simulate(pol, sc, p, const_commit=k, pace_scale=kappa)
             sims[f'{sc.name} | {pol}'] = {'pe_share_max': float(df.pe_share.max()), 'pe_share_mean': float(df.pe_share.mean()),
                                           'years_above_25pct': int((df.pe_share > 0.25).sum()),
+                                          'years_outside_2pp': int(((df.pe_share - 0.20).abs() > 0.02).sum()),
+                                          'year_back_within_2pp': plan.back_within(df, 0.20, 0.02),
+                                          'commit_total_5y': float(df.commit.iloc[:5].sum()),
                                           'peak_net_call_pct_public': float(df.net_call_pct_public.max()),
                                           'peak_unfunded_pct_public': float(df.unfunded_pct_public.max()),
                                           'path': df.round(4).to_dict(orient='list')}
             print(sc.name, pol, {a: round(b, 3) for a, b in sims[f'{sc.name} | {pol}'].items() if a != 'path'})
     res['plan'] = {'assumptions': {'assets0_bn': 100, 'target': 0.20, 'benefit_rate': 0.03, 'base_public_return': 0.065,
-                                   'constant_commit_per_100bn': k}, 'runs': sims}
-    # subscription line on a calibrated fund
-    proj = ta.project(100.0, p, quarters=48)
-    dates = pd.date_range('2015-03-31', periods=48, freq='QE')
-    calls, dists = pd.Series(proj['call'].to_numpy(), index=dates), pd.Series(proj['dist'].to_numpy(), index=dates)
-    res['subscription_line'] = {f'{dq}q_{int(r * 100)}pct': plan.subscription_line(calls, dists, float(proj['nav'].iloc[-1]), dates[-1], dq, r)
-                                for dq in (2, 4) for r in (0.05, 0.07)}
+                                   'constant_commit_per_100bn': k, 'pacing_scale': kappa}, 'runs': sims}
+    # subscription line: a calibrated fund at the window's NAV growth and at a long-run 12% a year
+    res['subscription_line'] = {}
+    for label, g in (('window_growth', p.g_ann), ('growth_12pct', 0.12)):
+        pp = ta.TAParams(rc_ann=p.rc_ann, bow=p.bow, life=p.life, g_ann=g)
+        proj = ta.project(100.0, pp, quarters=48)
+        dates = pd.date_range('2015-03-31', periods=48, freq='QE')
+        calls, dists = pd.Series(proj['call'].to_numpy(), index=dates), pd.Series(proj['dist'].to_numpy(), index=dates)
+        res['subscription_line'][label] = {f'{dq}q_{int(r * 100)}pct': plan.subscription_line(calls, dists, float(proj['nav'].iloc[-1]), dates[-1], dq, r)
+                                           for dq in (2, 4) for r in (0.05, 0.07)}
     print('subline', res['subscription_line'])
     OUT.mkdir(exist_ok=True)
     (OUT / 'privatelab.json').write_text(json.dumps(res, indent=1, default=float))
