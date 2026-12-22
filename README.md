@@ -51,12 +51,13 @@ fixed share of assets vs a pacing rule that projects every vintage three years a
 | Scenario | Policy | Peak PE share | Back within 20% ± 2pp | Commitments, first 5 years ($bn) | Peak net calls / public assets | Peak unfunded / public assets |
 |---|---|---|---|---|---|---|
 | 2008-style shock | Fixed share | 26.2% | year 6 | 38.9 | 5.2% | 22.7% |
-| 2008-style shock | Pacing | 26.3% | **year 4** | 36.6 | 5.2% | 22.8% |
-| 2023-style drought (calibrated) | Fixed share | 22.8% | year 3 | 42.9 | 2.0% | 18.2% |
-| 2023-style drought (calibrated) | Pacing | 22.6% | year 3 | 42.4 | 1.7% | 18.3% |
+| 2008-style shock | Pacing | 26.3% | **year 4** | 36.7 | 5.2% | 22.8% |
+| 2023-style drought (calibrated) | Fixed share | 22.8% | year 3 | 43.0 | 2.0% | 18.2% |
+| 2023-style drought (calibrated) | Pacing | 22.5% | year 3 | 42.3 | 1.7% | 18.3% |
 
 Pacing cannot prevent the overshoot (public assets fall at once, PE marks and unfunded calls do not) but it
-brings the allocation back two years sooner after a 2008-style shock. The drought scenario uses the observed
+brings the allocation back two years sooner after a 2008-style shock (one to two years across growth assumptions
+from 4.7% to 12%; see the method notes). The drought scenario uses the observed
 2023 distribution yield, 58% of the 2021-2026 median.
 
 **6. Subscription lines.** Delaying calls four quarters on a 5% credit line lifts the IRR of a 12%-a-year fund
