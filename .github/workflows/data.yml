@@ -1,7 +1,7 @@
 name: PrivateLab data and analysis
 on:
   push:
-    branches: [main, v1-analysis]
+    branches: [main, fix-pacing-growth]
     paths: [privatelab/**, scripts/**, .github/workflows/data.yml]
   workflow_dispatch:
   schedule:

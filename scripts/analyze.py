@@ -108,6 +108,11 @@ def main() -> None:
     res['distribution_yield'] = {'by_year': yields, 'median_2021_2026': base_y, 'scale_vs_median': drought}
     d22 = plan.Scenario('2022-style exit drought (calibrated)', [-0.16, 0.14, 0.10, 0.065], [-0.05, 0.04, 0.08, p.g_ann],
                         [drought.get(2022, 0.5), drought.get(2023, 0.55), drought.get(2024, 0.8), 1.0])
+    # The pacing study plans with a 10% long-run NAV growth, the same rate the base case realises; the 2021-2026
+    # window rate (which includes the 2022 markdowns) is used only as a sensitivity in docs/method.md.
+    window_g = p.g_ann
+    p = ta.TAParams(rc_ann=p.rc_ann, bow=p.bow, life=p.life, g_ann=plan.BASE.pe_g[0])
+    d22.pe_g[-1] = p.g_ann
     k = plan.constant_commitment(p)
     kappa = plan.calibrate_pacing(p, k)
     sims = {}
@@ -127,7 +132,7 @@ def main() -> None:
                                    'constant_commit_per_100bn': k, 'pacing_scale': kappa}, 'runs': sims}
     # subscription line: a calibrated fund at the window's NAV growth and at a long-run 12% a year
     res['subscription_line'] = {}
-    for label, g in (('window_growth', p.g_ann), ('growth_12pct', 0.12)):
+    for label, g in (('window_growth', window_g), ('growth_12pct', 0.12)):
         pp = ta.TAParams(rc_ann=p.rc_ann, bow=p.bow, life=p.life, g_ann=g)
         proj = ta.project(100.0, pp, quarters=48)
         dates = pd.date_range('2015-03-31', periods=48, freq='QE')
